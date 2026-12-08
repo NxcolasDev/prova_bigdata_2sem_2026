@@ -1,0 +1,3 @@
+bucket_name  = "mercadofacil-seu-ra-sufixo"
+lab_role_arn = "arn:aws:iam::000000000000:role/LabRole"
+
