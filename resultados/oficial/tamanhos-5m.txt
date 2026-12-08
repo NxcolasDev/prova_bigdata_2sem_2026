@@ -1,0 +1,4 @@
+653947457 /tmp/raw/events.jsonl
+150439717 /tmp/raw/reviews.jsonl
+  2458079 /tmp/raw/products.parquet
+806845253 total
