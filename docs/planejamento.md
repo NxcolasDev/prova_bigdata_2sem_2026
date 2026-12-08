@@ -1,145 +1,50 @@
-# Planejamento do projeto — MercadoFacil
+# Planejamento da plataforma MercadoFacil
 
-## 1. Problema de negócio
+## Problema de negócio
 
-A MercadoFacil é um marketplace de comércio eletrônico que possui diferentes fontes de dados relacionadas ao comportamento dos consumidores, catálogo de produtos, transações comerciais e avaliações de clientes.
+O marketplace precisa relacionar interações com produtos a receita e avaliações. Os dados chegam em formatos diferentes e precisam produzir indicadores consistentes para operações, catálogo e atendimento.
 
-O projeto busca integrar essas informações em uma plataforma de dados capaz de apoiar decisões comerciais, identificar padrões de consumo, analisar receitas e compreender a satisfação dos consumidores.
+## Objetivos
 
-A solução deverá permitir o processamento local de uma amostra dos dados e o processamento em escala utilizando serviços de computação em nuvem.
+- Executar os 11 estágios da interface em um ambiente isolado e reproduzível, com a API pronta em até 30 segundos.
+- Reconciliar a receita por categoria com as compras de produtos presentes no catálogo e publicar as cinco categorias de maior receita.
+- Publicar duas tabelas gold e encaminhar todos os eventos inválidos ou duplicados à quarentena com um motivo explícito.
+- Medir a acurácia de teste contra um preditor majoritário e comparar sentimento com a nota das avaliações.
 
-## 2. Objetivos
+## Dados e fontes
 
-### Objetivos de negócio
+A amostra original contém eventos em JSONL e Parquet, catálogo em JSON e Parquet, avaliações em JSONL, títulos em texto e características de ML em Parquet. O gerador oficial produz dados sintéticos determinísticos para reproduzir a amostra e executar os ensaios em escala.
 
-- Identificar as categorias de produtos com maior receita.
-- Compreender o comportamento dos consumidores.
-- Analisar o sentimento das avaliações.
-- Avaliar a capacidade de previsão de conversões.
-- Disponibilizar informações para consultas e visualizações.
+## Ferramentas de Big Data
 
-### Objetivos técnicos
+PySpark executa MapReduce via RDD, agregação via SQL e ETL de modo compatível com Glue. Uma leitura reativa consome JSONL com estado incremental. SQLite JSON modela documentos do catálogo e permite consultar seus atributos. PyArrow lê e grava dados colunares, scikit-learn avalia o classificador e o servidor HTTP da biblioteca padrão publica resultados pré-calculados. Terraform, S3, Glue e Athena compõem a execução no Learner Lab.
 
-- Implementar os 11 estágios previstos no enunciado.
-- Garantir a execução reproduzível utilizando Docker.
-- Padronizar as entradas e saídas dos processamentos.
-- Implementar validações de qualidade dos dados.
-- Construir um pipeline integrado.
-- Disponibilizar uma API de consulta.
-- Processar o dataset em escala na AWS.
-- Provisionar a infraestrutura utilizando Terraform.
-- Validar os componentes por meio de testes automatizados.
+## Arquitetura
 
-## 3. Dados e fontes
+![Arquitetura da plataforma](img/arquitetura.png)
 
-A amostra disponibilizada contém os seguintes arquivos:
+A origem local alimenta estágios independentes e o pipeline integrado. A API consome arquivos de saída materializados, permitindo consultas sem iniciar Spark. Na nuvem, S3 separa entrada, validação, quarentena e agregados. O crawler registra somente os agregados de consumo. O mesmo script Spark aceita caminhos locais e S3.
 
-| Arquivo | Formato | Tamanho |
-|---|---|---:|
-| events.jsonl | JSONL | 7.730 bytes |
-| events.parquet | Parquet | 5.798 bytes |
-| features.parquet | Parquet | 6.009 bytes |
-| products.json | JSON | 1.416 bytes |
-| products.parquet | Parquet | 4.068 bytes |
-| reviews.jsonl | JSONL | 1.772 bytes |
-| titles.txt | TXT | 215 bytes |
+## Riscos
 
-Os dados estão organizados em conjuntos de eventos, produtos, avaliações e atributos destinados ao treinamento de modelos de Machine Learning, além dos títulos utilizados no processamento textual.
-
-A amostra será utilizada durante o desenvolvimento e os testes locais. O dataset em escala será utilizado posteriormente para avaliar o processamento na nuvem.
-
-## 4. Ferramentas de Big Data
-
-As seguintes tecnologias estão previstas inicialmente:
-
-| Tecnologia | Finalidade |
+| Risco | Mitigação |
 |---|---|
-| Python 3.10 | Desenvolvimento dos componentes de processamento |
-| Docker | Padronização do ambiente de execução |
-| JDK 17 | Ambiente Java necessário ao Spark |
-| Apache Spark | Processamento distribuído e consultas estruturadas |
-| Pandas | Manipulação e análise de dados |
-| NumPy | Operações numéricas |
-| PyArrow | Manipulação de arquivos colunares |
-| Scikit-learn | Treinamento e avaliação de modelos |
-| Pytest | Testes automatizados |
-| Hypothesis | Testes baseados em propriedades |
-| Terraform | Provisionamento de infraestrutura |
-| Amazon S3 | Armazenamento dos dados |
-| AWS Glue | Processamento ETL |
-| Glue Data Catalog | Catalogação dos dados |
-| Amazon Athena | Consultas analíticas |
-| Git | Controle de versão |
+| Deriva de schema e duplicatas | Validar na entrada da silver com motivos por registro. |
+| Vazamento de alvo e classe desbalanceada | Excluir o tipo do evento, preservar a divisão exigida e usar linha de base majoritária. |
+| Restrições do Learner Lab e expiração de credenciais | Usar LabRole existente, validar o ETL em disco e separar medições locais das evidências AWS. |
+| Divergência entre Windows e o corretor | Fixar versões e executar em container Linux com rede desativada. |
+| Pacote recebido sem gerador e manifesto de versões | Preservar a amostra fornecida, documentar os pins adotados e criar um gerador de escala identificado como substituto. |
 
-As escolhas específicas de implementação serão registradas em `docs/DECISOES.md`, incluindo alternativas consideradas e limitações identificadas.
+## Cronograma
 
-## 5. Arquitetura
-
-A arquitetura será dividida em dois ambientes: processamento local e processamento em nuvem.
-
-### Ambiente local
-
-O processamento local será executado em um container Docker, utilizando os arquivos da amostra como entrada.
-
-Os estágios serão desenvolvidos de maneira modular, permitindo execução independente, testes isolados e integração posterior.
-
-O script `run.sh` será responsável por disponibilizar uma interface padronizada de execução.
-
-Os resultados serão utilizados pelo pipeline integrado, pelas visualizações e pela API de consulta.
-
-### Ambiente em nuvem
-
-A infraestrutura será provisionada utilizando Terraform no AWS Academy Learner Lab, na região us-east-1.
-
-O armazenamento será organizado em três camadas:
-
-- Raw: armazenamento dos dados originais.
-- Silver: dados tratados, tipados e validados.
-- Gold: dados agregados e preparados para consumo analítico.
-
-Os registros rejeitados durante as validações serão direcionados para uma área de quarentena.
-
-O AWS Glue será utilizado para processamento dos dados. O catálogo permitirá a identificação das tabelas, enquanto o Amazon Athena disponibilizará consultas analíticas.
-
-### Diagrama de arquitetura
-
-O desenho inicial será disponibilizado em `docs/img/arquitetura.png`.
-
-O diagrama será revisado durante o desenvolvimento para refletir eventuais alterações nas decisões técnicas.
-
-## 6. Riscos
-
-| Risco | Estratégia de mitigação |
+| Fase | Entrega e verificação |
 |---|---|
-| Incompatibilidade de dependências | Utilizar versões fixadas e Docker |
-| Divergência nos formatos de saída | Criar testes para os contratos |
-| Problemas de qualidade dos dados | Aplicar validações e quarentena |
-| Limitações de memória | Utilizar processamento distribuído e testar volumes progressivamente |
-| Restrições do Learner Lab | Validar permissões antes do provisionamento |
-| Expiração de credenciais | Utilizar credenciais temporárias e organizar as sessões |
-| Exposição de informações sensíveis | Não versionar credenciais ou arquivos de estado |
-| Falhas de integração | Validar individualmente os estágios |
-| Custos desnecessários | Dimensionar os recursos e destruir a infraestrutura após cada sessão |
+| 1. Planejamento e ambiente | Documento, arquitetura e dependências fixadas. |
+| 2. Execução local | Onze estágios, testes e resultados sobre a amostra. |
+| 3. ETL e infraestrutura | Silver, quarentena e gold em disco, Terraform validado e procedimentos do Lab. |
+| 4. Análise e entrega local | Modelo dimensional, gráficos, análise, decisões, custos e revisão de arquitetura. |
 
-## 7. Cronograma
+## Revisão após a implementação
 
-| Etapa | Atividade |
-|---|---|
-| 1 | Planejamento e arquitetura inicial |
-| 2 | Configuração do ambiente Docker |
-| 3 | Implementação e validação do WordCount |
-| 4 | Implementação dos estágios de processamento |
-| 5 | Modelagem dimensional |
-| 6 | Machine Learning e NLP |
-| 7 | Visualização e pipeline integrado |
-| 8 | Desenvolvimento da API |
-| 9 | Provisionamento da infraestrutura AWS |
-| 10 | Implementação e validação do ETL |
-| 11 | Consultas analíticas e estimativa de custos |
-| 12 | Revisão das documentações, testes e entrega |
+O desenho final mostra a quarentena como ramificação do Glue, o catálogo como dependência da consulta Athena e os arquivos CSV/JSON como dependência de inicialização da API. O fluxo local do ETL compartilha o código do job e foi incluído para reproduzir validação e agregações no container. O ensaio preliminar usou um gerador separado. Depois, o gerador e o manifesto oficiais foram recuperados da cópia de origem. O [script de figuras](../scripts/gerar_figuras.py) é a fonte editável do diagrama.
 
-O desenvolvimento será realizado de forma incremental, com commits pequenos, frequentes e realizados manualmente.
-
-## 8. Revisão final
-
-Esta seção será preenchida após a implementação, registrando as diferenças entre a arquitetura planejada e a arquitetura efetivamente construída, bem como as justificativas das alterações realizadas.

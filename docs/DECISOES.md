@@ -1,79 +1,29 @@
 # Decisões técnicas
 
-> Template. Apague as instruções em itálico e preencha tudo com as **suas**
-> escolhas. Cada estágio e cada parte da nuvem precisa de uma entrada.
-> Argumentos genéricos ("é a mais usada", "é mais fácil") não pontuam.
-> Use fatos dos dados da MercadoFacil: tamanho, formato, cardinalidade,
-> distribuição, custo, tempo medido.
+| Estágio | Escolha e justificativa | Alternativa e limites |
+|---|---|---|
+| `wordcount` | MapReduce com Spark RDD. `flatMap` preserva a semântica de `split`, `map` produz pares e `reduceByKey` soma por palavra com combinação antes do shuffle. A ordenação global aplica os dois critérios do contrato. | Hadoop Streaming daria os mesmos passos com dois executáveis e dependência de infraestrutura adicional. No volume pequeno, a JVM domina o tempo e, com vocabulário muito grande, ordenar globalmente custa shuffle. |
+| `stream` | RxPY recebe um evento por linha do JSONL e acumula por tipo. O estado tem só três chaves para os dados válidos e é publicado ao terminar o arquivo. | Kafka e Spark Structured Streaming acrescentariam durabilidade, checkpoints e capacidade de ingestão remota. O fluxo finito local é síncrono e precisa reiniciar do começo em caso de falha. |
+| `nosql` | Catálogo documental com objetos JSON normalizados, hospedados no SQLite JSON1 em memória. A consulta agrupa pelo atributo do documento e o teste garante round-trip, tipos e ordem dos campos. | MongoDB permitiria distribuição, índices e réplicas. O modelo embutido elimina um servidor para os 10 produtos da amostra e tem capacidade limitada à máquina local. |
+| `rdd` | A API RDD filtra compras, gera pares por identificador numérico e soma com `Decimal`; a ação itera o resultado ordenado pelo usuário. O preço vem do evento. | O otimizador de DataFrames reduziria o custo de funções Python, com menor visibilidade das transformações exigidas. A ordenação total escala com o número de compradores distintos. |
+| `sql` | Parquets registrados temporariamente e SQL com filtro de compra, junção por produto, soma decimal e ordenação explícita. Spark lê só as colunas da consulta. | DuckDB faria a consulta em um processo. Spark sustenta a mesma forma de processamento no ETL, com maior custo de inicialização na amostra. Um catálogo com chaves duplicadas multiplicaria a receita e deve ser checado na produção. |
+| `ml` | Árvore do scikit-learn com o split e as três features exigidos. O tipo do evento codifica diretamente o alvo. | Uma classe majoritária serve de linha de base. Uma árvore sem poda pode memorizar ruído, e o teste aleatório pode compartilhar usuários entre treino e teste. Uma avaliação de produção usaria dados futuros e métricas da classe positiva. |
+| `nlp` | Léxico exato sobre tokens separados por espaço, com voto positivo, negativo ou empate. A contagem é auditável por palavra e cabe num CSV. | Um classificador supervisionado com exemplos revisados pode tratar contexto e flexões. A solução exata não normaliza acentos, não resolve escopo de negação e usa memória para ordenar as avaliações por ID. |
+| `dw` | Consome receita materializada, trata centavos como decimais e ordena por receita e categoria antes de aplicar o limite cinco. | Uma janela SQL numeraria as categorias no DW. Ler o CSV inteiro é simples para pequenos catálogos e menos adequado para cardinalidades muito altas. |
+| `viz` | Denominador calculado a partir do mesmo CSV ranqueado que alimenta a API. Quando o total é zero, a participação é apresentada como `0.00`. | Um painel calcularia no navegador. Materializar as participações preserva a mesma definição entre clientes, com arredondamento que pode fazer a soma exibida divergir de 100%. |
+| `pipeline` | Chama os nove estágios com as mesmas funções da CLI, temporários isolados e reutilização da sessão Spark. O resumo só é gravado após montar todos os resultados. | Um orquestrador com cache e retentativa granular serviria a tarefas recorrentes e distribuídas. O pipeline local recalcula tudo a cada execução e deixa os resultados intermediários no diretório temporário. |
+| `api` | `ThreadingHTTPServer` serve em processo dedicado, lê os artefatos no startup e atende requisições concorrentes. Os testes cobrem JSON, 404, 405 e categorias codificadas na URL. | FastAPI com ASGI seria apropriado para autenticação, OpenAPI e configuração de produção. O servidor escolhido atende o consumo local, mantém dados em memória e exige reinício para atualizar o snapshot. |
 
-## Como preencher uma entrada
+## Ambiente
 
-| Campo | O que escrever |
-|---|---|
-| **Problema** | O que o estágio precisa resolver, em uma frase, com o contexto dos dados. |
-| **Escolha** | O que você usou (ferramenta, API, técnica ou modelo) e como ficou o desenho. |
-| **Alternativas consideradas** | Ao menos uma outra opção real, e o que ela faria diferente. |
-| **Por que a escolha** | Argumentos ligados ao problema e aos dados, com números ou testes seus quando possível. |
-| **Limitações e riscos** | Onde a sua escolha falha, fica cara ou não escala. |
-| **O que mudaria em outro cenário** | Que mudança nos dados ou nos requisitos faria você trocar de escolha. |
+A imagem `python:3.10-slim-bookworm` fornece Python 3.10 e OpenJDK 17. O Dockerfile instala as versões do manifesto original, incluindo PySpark 3.5.1 e PyArrow 15.0.2. O RxPY 4.0.4 é instalado adicionalmente para o estágio `stream`. Na AWS, o Glue 4.0 fornece seu próprio Spark 3.3.0. O ETL usa operações disponíveis nas duas versões. O download de pacotes acontece durante a construção. A execução da prova usa apenas os arquivos locais e loopback. [Versões do Glue](https://docs.aws.amazon.com/glue/latest/dg/release-notes.html).
 
-### Exemplo de forma (domínio fictício, não faz parte da prova)
+## Nuvem
 
-> **Problema:** deduplicar 2 milhões de cadastros de clientes de uma rede de
-> farmácias que chegam em CSV diário.
-> **Escolha:** chave composta de CPF normalizado e data de nascimento, mantendo o registro mais recente.
-> **Alternativas consideradas:** comparação aproximada de nomes.
-> **Por que a escolha:** 98% dos registros têm CPF válido (medido em 50 mil
-> linhas), a chave exata é determinística e roda em uma passada. A comparação aproximada custaria
-> comparações quadráticas sem ganho para esses 98%.
-> **Limitações e riscos:** os 2% sem CPF não são deduplicados; CPF digitado errado gera duplicata.
-> **O que mudaria:** se a proporção sem CPF passasse de 10%, eu avaliaria combinar com comparação aproximada.
+| Parte | Escolha e motivo | Alternativa e limites |
+|---|---|---|
+| Infra | Provider AWS 5.31.0, S3 criado pela AWS CLI sob Terraform e catálogo, crawler, objeto e job pelo provider. O bucket é dedicado e usa os bloqueios públicos padrão. A LabRole existente está no fluxo do Lab. | Em produção, `aws_s3_bucket` fornece inspeção de estado e detecção de drift. Aqui o provisioner depende da CLI, mantém nome no estado e precisa ser preservado até o destroy. |
+| Raw e silver | Ingestão preserva formatos e bytes. Spark tipa eventos, aplica razões de rejeição e resolve duplicatas por ordenação determinística. Parquet na silver evita repetir parsing para as duas agregações. | Glue Data Quality avaliaria regras declarativas, mas a quarentena por linha e a execução local exigiriam integração extra. O overwrite é apropriado para lote único e não fornece publicação atômica em produção. |
+| Gold e Athena | Receita por categoria com junção ao catálogo e eventos diários por tipo em Parquet. O crawler registra tabelas e a comparação Athena cria uma cópia particionada por tipo. | A tabela crua permitiria consultas livres, com mais bytes por consulta. As gold são estreitas e não carregam `user_id` nem texto de avaliações. Para consultas por longas janelas, o particionamento por data tende a ser mais seletivo. |
+| Dimensionamento | Dois workers G.1X no Lab reduzem consumo nas execuções de demonstração. A janela de deduplicação é a operação mais sensível a shuffle e disco. | Em produção, aumentar o número de executores, ajustar partições e testar compactação com dados reais antes de ampliar a memória por worker. |
 
----
-
-## wordcount
-- **Problema:**
-- **Escolha:**
-- **Alternativas consideradas:**
-- **Por que a escolha:**
-- **Limitações e riscos:**
-- **O que mudaria em outro cenário:**
-
-## stream
-(mesmos campos)
-
-## NoSQL
-(mesmos campos)
-
-## RDD
-(mesmos campos)
-
-## SQL
-(mesmos campos)
-
-## ML
-(mesmos campos)
-
-## NLP
-(mesmos campos)
-
-## DW
-(mesmos campos)
-
-## visualização
-(mesmos campos)
-
-## pipeline integrado
-(mesmos campos)
-
-## api
-(mesmos campos)
-
-## Nuvem (AWS)
-Uma entrada para cada decisão abaixo, com os mesmos campos:
-- Alternativa ao recurso bloqueado para criar o bucket
-- Definição e propósito de cada camada (`raw`, `silver`, `gold`)
-- Regras de validação da silver e tratamento dos rejeitados
-- Escolha das tabelas gold
-- Tipo e número de workers do job
-- Organização física dos dados comparada no Athena
