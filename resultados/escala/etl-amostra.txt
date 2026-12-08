@@ -1,0 +1,4 @@
+26/12/06 23:43:20 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+26/12/06 23:43:21 WARN MacAddressUtil: Failed to find a usable hardware address from the network interfaces; using random bytes: ad:fd:6d:dc:f3:13:c7:15
+silver_seconds=5.88
+etl_seconds=7.23

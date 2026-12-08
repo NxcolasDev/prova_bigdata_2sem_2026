@@ -1,0 +1,10 @@
+bytes {'events.jsonl': 11921417, 'events.parquet': 2547765, 'features.parquet': 2478295, 'products.json': 288717, 'products.parquet': 54501, 'reviews.jsonl': 455425, 'titles.txt': 52499}
+gold_counts {'add_to_cart': 21881, 'purchase': 12919, 'view': 65200}
+gold_dates 2024-01-01 2024-01-03
+quarentena 0
+silver 100000
+gold_revenue [{'category': 'games', 'revenue': Decimal('2201570.05')}, {'category': 'casa', 'revenue': Decimal('2185726.08')}, {'category': 'audio', 'revenue': Decimal('2176191.89')}, {'category': 'esporte', 'revenue': Decimal('2142823.93')}, {'category': 'moda', 'revenue': Decimal('2133732.75')}, {'category': 'informatica', 'revenue': Decimal('2094742.08')}, {'category': 'livros', 'revenue': Decimal('2035886.17')}] total 14970672.95
+rating_por_sentimento [(1, [760, 32, 45]), (2, [769, 19, 55]), (3, [43, 698, 42]), (4, [40, 21, 725]), (5, [45, 22, 684])]
+baseline 0.8692 [[26077, 0], [3923, 0]]
+arvore 0.7667 [[22487, 3590], [3408, 515]]
+ml_rows 100000 class_training [(0, 61004), (1, 8996)]
