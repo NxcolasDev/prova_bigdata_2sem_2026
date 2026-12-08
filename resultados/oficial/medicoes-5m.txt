@@ -1,0 +1,7 @@
+bytes {'events.jsonl': 653947457, 'products.parquet': 2458079, 'reviews.jsonl': 150439717}
+gold_counts {'add_to_cart': 1497651, 'purchase': 500338, 'view': 3002011}
+gold_dates 2024-01-01 2033-07-04
+quarentena 0
+silver 5000000
+gold_revenue [{'category': 'casa', 'revenue': Decimal('25766547.13')}, {'category': 'eletronicos', 'revenue': Decimal('25745953.17')}, {'category': 'moda', 'revenue': Decimal('25674345.26')}, {'category': 'livros', 'revenue': Decimal('25315759.77')}, {'category': 'esporte', 'revenue': Decimal('25076682.32')}] total 127579287.65
+rating_por_sentimento [(1, [207701, 0, 0]), (2, [208883, 0, 0]), (3, [0, 416760, 0]), (4, [0, 0, 208363]), (5, [0, 0, 208293])]

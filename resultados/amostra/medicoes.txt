@@ -1,0 +1,5 @@
+bytes {'.gitkeep': 0, 'events.jsonl': 7730, 'events.parquet': 5798, 'features.parquet': 6009, 'products.json': 1416, 'products.parquet': 4068, 'reviews.jsonl': 1772, 'titles.txt': 215}
+rating_por_sentimento [(1, [5, 0, 0]), (2, [5, 0, 0]), (3, [0, 3, 0]), (4, [0, 0, 2]), (5, [0, 0, 0])]
+baseline 0.8889 [[16, 0], [2, 0]]
+arvore 0.9444 [[16, 0], [1, 1]]
+ml_rows 60 class_training [(0, 38), (1, 4)]
