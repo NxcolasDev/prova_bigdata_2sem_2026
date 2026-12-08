@@ -8,7 +8,7 @@ Os cinco PNGs selecionados são capturas de tela do terminal exibindo os registr
 | 2. Terraform apply com cinco recursos | [02-apply.png](02-apply.png) | [TXT](02-apply.txt) |
 | 3. Arquivos do lote em escala no S3, com 806.845.253 bytes | [03-s3.png](03-s3.png) | [TXT](03-s3.txt) |
 | 4. Job Glue e crawler em `SUCCEEDED` | [04-glue.png](04-glue.png) | [TXT](04-glue.txt) |
-| 5. Athena sobre a gold | Captura da tabela de resultados pendente | [Consulta e resultados no TXT](05-athena.txt) |
+| 5. Athena sobre a gold | [Captura do registro salvo da execução](05-athena.png) | [Consulta e resultados no TXT](05-athena.txt) |
 | 6. Terraform destroy com cinco recursos removidos | [06-destroy.png](06-destroy.png) | [TXT](06-destroy.txt) |
 
 As medições por organização física estão em [athena-comparacao.txt](athena-comparacao.txt). Os originais da segunda execução permanecem em `.local/evidencias-outra-execucao/` e `.local/evidencias-originais-revisao/`. [Roteiro de capturas](../../docs/GUIA_EVIDENCIAS.md).
