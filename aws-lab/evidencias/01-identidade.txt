@@ -1,0 +1,8 @@
+﻿Data/hora: 2026-12-07 04:40:38 -03:00 (America/Sao_Paulo)
+Regiao: us-east-1
+$ aws sts get-caller-identity --region us-east-1
+{
+  "Account": "XXXXXXXXXXXX",
+  "Arn": "arn:aws:sts::XXXXXXXXXXXX:assumed-role/voclabs/[mascarado]",
+  "UserId": "[mascarado]"
+}

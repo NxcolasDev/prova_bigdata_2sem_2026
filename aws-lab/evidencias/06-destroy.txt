@@ -1,0 +1,216 @@
+Data/hora: 2026-12-07T04:59:37-03:00
+Regiao: us-east-1
+$ terraform -chdir=aws-lab/infra destroy -no-color -auto-approve
+terraform_data.bucket: Refreshing state... [id=02b0fe49-0d60-9ca9-10a9-1efba4445f56]
+aws_s3_object.etl: Refreshing state... [id=scripts/etl.py]
+aws_glue_catalog_database.lake: Refreshing state... [id=XXXXXXXXXXXX:mercadofacil_lab_12070744_6e865077_gold]
+aws_glue_job.etl: Refreshing state... [id=mercadofacil-lab-12070744-6e865077-etl]
+aws_glue_crawler.gold: Refreshing state... [id=mercadofacil-lab-12070744-6e865077-crawler]
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  - destroy
+
+Terraform will perform the following actions:
+
+  # aws_glue_catalog_database.lake will be destroyed
+  - resource "aws_glue_catalog_database" "lake" {
+      - arn          = "arn:aws:glue:us-east-1:XXXXXXXXXXXX:database/mercadofacil_lab_12070744_6e865077_gold" -> null
+      - catalog_id   = "XXXXXXXXXXXX" -> null
+      - id           = "XXXXXXXXXXXX:mercadofacil_lab_12070744_6e865077_gold" -> null
+      - name         = "mercadofacil_lab_12070744_6e865077_gold" -> null
+      - parameters   = {} -> null
+      - tags         = {} -> null
+      - tags_all     = {} -> null
+        # (2 unchanged attributes hidden)
+
+      - create_table_default_permission {
+          - permissions = [
+              - "ALL",
+            ] -> null
+
+          - principal {
+              - data_lake_principal_identifier = "IAM_ALLOWED_PRINCIPALS" -> null
+            }
+        }
+    }
+
+  # aws_glue_crawler.gold will be destroyed
+  - resource "aws_glue_crawler" "gold" {
+      - arn                    = "arn:aws:glue:us-east-1:XXXXXXXXXXXX:crawler/mercadofacil-lab-12070744-6e865077-crawler" -> null
+      - classifiers            = [] -> null
+      - database_name          = "mercadofacil_lab_12070744_6e865077_gold" -> null
+      - id                     = "mercadofacil-lab-12070744-6e865077-crawler" -> null
+      - name                   = "mercadofacil-lab-12070744-6e865077-crawler" -> null
+      - role                   = "LabRole" -> null
+      - tags                   = {} -> null
+      - tags_all               = {} -> null
+        # (5 unchanged attributes hidden)
+
+      - lake_formation_configuration {
+          - use_lake_formation_credentials = false -> null
+            # (1 unchanged attribute hidden)
+        }
+
+      - lineage_configuration {
+          - crawler_lineage_settings = "DISABLE" -> null
+        }
+
+      - recrawl_policy {
+          - recrawl_behavior = "CRAWL_EVERYTHING" -> null
+        }
+
+      - s3_target {
+          - exclusions          = [] -> null
+          - path                = "s3://mercadofacil-lab-12070744-6e865077/gold/revenue_by_category/" -> null
+          - sample_size         = 0 -> null
+            # (3 unchanged attributes hidden)
+        }
+      - s3_target {
+          - exclusions          = [] -> null
+          - path                = "s3://mercadofacil-lab-12070744-6e865077/gold/events_by_day/" -> null
+          - sample_size         = 0 -> null
+            # (3 unchanged attributes hidden)
+        }
+
+      - schema_change_policy {
+          - delete_behavior = "LOG" -> null
+          - update_behavior = "UPDATE_IN_DATABASE" -> null
+        }
+    }
+
+  # aws_glue_job.etl will be destroyed
+  - resource "aws_glue_job" "etl" {
+      - arn                       = "arn:aws:glue:us-east-1:XXXXXXXXXXXX:job/mercadofacil-lab-12070744-6e865077-etl" -> null
+      - connections               = [] -> null
+      - default_arguments         = {
+          - "--OUTPUT_PATH"         = "s3://mercadofacil-lab-12070744-6e865077"
+          - "--RAW_PATH"            = "s3://mercadofacil-lab-12070744-6e865077/raw"
+          - "--TempDir"             = "s3://mercadofacil-lab-12070744-6e865077/tmp/"
+          - "--job-bookmark-option" = "job-bookmark-disable"
+          - "--job-language"        = "python"
+        } -> null
+      - glue_version              = "4.0" -> null
+      - id                        = "mercadofacil-lab-12070744-6e865077-etl" -> null
+      - max_capacity              = 2 -> null
+      - max_retries               = 0 -> null
+      - name                      = "mercadofacil-lab-12070744-6e865077-etl" -> null
+      - non_overridable_arguments = {} -> null
+      - number_of_workers         = 2 -> null
+      - role_arn                  = "arn:aws:iam::XXXXXXXXXXXX:role/LabRole" -> null
+      - tags                      = {} -> null
+      - tags_all                  = {} -> null
+      - timeout                   = 45 -> null
+      - worker_type               = "G.1X" -> null
+        # (3 unchanged attributes hidden)
+
+      - command {
+          - name            = "glueetl" -> null
+          - python_version  = "3" -> null
+          - script_location = "s3://mercadofacil-lab-12070744-6e865077/scripts/etl.py" -> null
+            # (1 unchanged attribute hidden)
+        }
+
+      - execution_property {
+          - max_concurrent_runs = 1 -> null
+        }
+    }
+
+  # aws_s3_object.etl will be destroyed
+  - resource "aws_s3_object" "etl" {
+      - bucket                        = "mercadofacil-lab-12070744-6e865077" -> null
+      - bucket_key_enabled            = false -> null
+      - content_type                  = "application/octet-stream" -> null
+      - etag                          = "12c5f38c625ff930145794b56a793778" -> null
+      - force_destroy                 = false -> null
+      - id                            = "scripts/etl.py" -> null
+      - key                           = "scripts/etl.py" -> null
+      - metadata                      = {} -> null
+      - server_side_encryption        = "AES256" -> null
+      - source                        = "./../job/etl.py" -> null
+      - source_hash                   = "12c5f38c625ff930145794b56a793778" -> null
+      - storage_class                 = "STANDARD" -> null
+      - tags                          = {} -> null
+      - tags_all                      = {} -> null
+        # (13 unchanged attributes hidden)
+    }
+
+  # terraform_data.bucket will be destroyed
+  - resource "terraform_data" "bucket" {
+      - id               = "02b0fe49-0d60-9ca9-10a9-1efba4445f56" -> null
+      - input            = "mercadofacil-lab-12070744-6e865077" -> null
+      - output           = "mercadofacil-lab-12070744-6e865077" -> null
+      - triggers_replace = "mercadofacil-lab-12070744-6e865077" -> null
+    }
+
+Plan: 0 to add, 0 to change, 5 to destroy.
+
+Changes to Outputs:
+  - bucket_name   = "mercadofacil-lab-12070744-6e865077" -> null
+  - crawler_name  = "mercadofacil-lab-12070744-6e865077-crawler" -> null
+  - database_name = "mercadofacil_lab_12070744_6e865077_gold" -> null
+  - job_name      = "mercadofacil-lab-12070744-6e865077-etl" -> null
+aws_glue_job.etl: Destroying... [id=mercadofacil-lab-12070744-6e865077-etl]
+aws_glue_crawler.gold: Destroying... [id=mercadofacil-lab-12070744-6e865077-crawler]
+aws_glue_crawler.gold: Destruction complete after 1s
+aws_glue_catalog_database.lake: Destroying... [id=XXXXXXXXXXXX:mercadofacil_lab_12070744_6e865077_gold]
+aws_glue_job.etl: Destruction complete after 1s
+aws_s3_object.etl: Destroying... [id=scripts/etl.py]
+aws_glue_catalog_database.lake: Destruction complete after 0s
+aws_s3_object.etl: Destruction complete after 0s
+terraform_data.bucket: Destroying... [id=02b0fe49-0d60-9ca9-10a9-1efba4445f56]
+terraform_data.bucket: Provisioning with 'local-exec'...
+terraform_data.bucket (local-exec): Executing: ["/bin/sh" "-c" "bash ../scripts/bucket.sh destroy"]
+terraform_data.bucket (local-exec): delete: s3://mercadofacil-lab-12070744-6e865077/athena/40e6a064-66fa-49ae-97d0-8f98e9fb1033.csv
+terraform_data.bucket (local-exec): delete: s3://mercadofacil-lab-12070744-6e865077/athena/40e6a064-66fa-49ae-97d0-8f98e9fb1033.csv.metadata
+terraform_data.bucket (local-exec): delete: s3://mercadofacil-lab-12070744-6e865077/athena/76eda820-abc6-4271-9d62-ca170bbfb99e.csv.metadata
+terraform_data.bucket (local-exec): delete: s3://mercadofacil-lab-12070744-6e865077/athena/81fa6e5f-027b-481a-9e17-f518b3805d36.csv
+terraform_data.bucket (local-exec): delete: s3://mercadofacil-lab-12070744-6e865077/athena/81fa6e5f-027b-481a-9e17-f518b3805d36.csv.metadata
+terraform_data.bucket (local-exec): delete: s3://mercadofacil-lab-12070744-6e865077/athena/8a30e86b-404b-4a2e-a39a-24803033adb4.csv
+terraform_data.bucket (local-exec): delete: s3://mercadofacil-lab-12070744-6e865077/athena/8b71b036-cef1-4448-bb8d-9a3851bce07f.txt
+terraform_data.bucket (local-exec): delete: s3://mercadofacil-lab-12070744-6e865077/athena/8a30e86b-404b-4a2e-a39a-24803033adb4.csv.metadata
+terraform_data.bucket (local-exec): delete: s3://mercadofacil-lab-12070744-6e865077/athena/b5804284-f99e-4248-8874-8e01090e4dda.csv.metadata
+terraform_data.bucket (local-exec): delete: s3://mercadofacil-lab-12070744-6e865077/athena/76eda820-abc6-4271-9d62-ca170bbfb99e.csv
+terraform_data.bucket (local-exec): delete: s3://mercadofacil-lab-12070744-6e865077/athena/a05e3012-bdf2-48d7-969e-26d4d8853fee.csv
+terraform_data.bucket (local-exec): delete: s3://mercadofacil-lab-12070744-6e865077/athena/c6a357a1-16de-4894-ac88-0653bc418c6c.csv.metadata
+terraform_data.bucket (local-exec): delete: s3://mercadofacil-lab-12070744-6e865077/athena/a05e3012-bdf2-48d7-969e-26d4d8853fee.csv.metadata
+terraform_data.bucket (local-exec): delete: s3://mercadofacil-lab-12070744-6e865077/athena/c95f0fb2-8dfa-4956-8d0f-7aa96244dd2d.csv
+terraform_data.bucket (local-exec): delete: s3://mercadofacil-lab-12070744-6e865077/athena/c6a357a1-16de-4894-ac88-0653bc418c6c.csv
+terraform_data.bucket (local-exec): delete: s3://mercadofacil-lab-12070744-6e865077/athena/de6f1285-a898-4295-b037-ec981205d46d.csv.metadata
+terraform_data.bucket (local-exec): delete: s3://mercadofacil-lab-12070744-6e865077/athena/b5804284-f99e-4248-8874-8e01090e4dda.csv
+terraform_data.bucket (local-exec): delete: s3://mercadofacil-lab-12070744-6e865077/athena/c95f0fb2-8dfa-4956-8d0f-7aa96244dd2d.csv.metadata
+terraform_data.bucket (local-exec): delete: s3://mercadofacil-lab-12070744-6e865077/athena/de6f1285-a898-4295-b037-ec981205d46d.csv
+terraform_data.bucket (local-exec): delete: s3://mercadofacil-lab-12070744-6e865077/athena/ef0640ce-cd06-4896-9b88-dbf7bb3a7815.csv
+terraform_data.bucket (local-exec): delete: s3://mercadofacil-lab-12070744-6e865077/athena/ef0640ce-cd06-4896-9b88-dbf7bb3a7815.csv.metadata
+terraform_data.bucket (local-exec): delete: s3://mercadofacil-lab-12070744-6e865077/athena/tables/79f61e38-0c33-4cfa-aa8d-553af393ac1c.metadata
+terraform_data.bucket (local-exec): delete: s3://mercadofacil-lab-12070744-6e865077/athena/tables/79f61e38-0c33-4cfa-aa8d-553af393ac1c-manifest.csv
+terraform_data.bucket (local-exec): delete: s3://mercadofacil-lab-12070744-6e865077/bench/XXXXXXXXXXXX52/event_type=add_to_cart/20261207_075853_00124_697gr_a71db8be-abeb-4d34-984a-b2272ce0d624
+terraform_data.bucket (local-exec): delete: s3://mercadofacil-lab-12070744-6e865077/bench/XXXXXXXXXXXX52/event_type=purchase/20261207_075853_00124_697gr_f5a937f3-52dd-44c8-bec8-0fabfc3c514f
+terraform_data.bucket (local-exec): delete: s3://mercadofacil-lab-12070744-6e865077/gold/events_by_day/part-00000-832c8e87-6227-4a5d-a671-20004bab1581-c000.snappy.parquet
+terraform_data.bucket (local-exec): delete: s3://mercadofacil-lab-12070744-6e865077/gold_$folder$
+terraform_data.bucket (local-exec): delete: s3://mercadofacil-lab-12070744-6e865077/gold/revenue_by_category/part-00000-9622e234-abae-443f-90a7-841805b27df8-c000.snappy.parquet
+terraform_data.bucket (local-exec): delete: s3://mercadofacil-lab-12070744-6e865077/quarentena/events/part-00000-315f7498-55f4-43fc-b046-35b017d8d447-c000.snappy.parquet
+terraform_data.bucket (local-exec): delete: s3://mercadofacil-lab-12070744-6e865077/bench/XXXXXXXXXXXX52/event_type=view/20261207_075853_00124_697gr_661b2779-95cf-41d0-95f2-64d545c6c7a1
+terraform_data.bucket (local-exec): delete: s3://mercadofacil-lab-12070744-6e865077/quarentena_$folder$
+terraform_data.bucket (local-exec): delete: s3://mercadofacil-lab-12070744-6e865077/raw/products.parquet
+terraform_data.bucket (local-exec): delete: s3://mercadofacil-lab-12070744-6e865077/raw/events.jsonl
+terraform_data.bucket (local-exec): delete: s3://mercadofacil-lab-12070744-6e865077/raw/reviews.jsonl
+terraform_data.bucket (local-exec): delete: s3://mercadofacil-lab-12070744-6e865077/silver/events/part-00000-1c0d91fb-ac2a-4e89-a612-c7189459fdc8-c000.snappy.parquet
+terraform_data.bucket (local-exec): delete: s3://mercadofacil-lab-12070744-6e865077/silver/events/part-00002-1c0d91fb-ac2a-4e89-a612-c7189459fdc8-c000.snappy.parquet
+terraform_data.bucket (local-exec): delete: s3://mercadofacil-lab-12070744-6e865077/silver/events/part-00003-1c0d91fb-ac2a-4e89-a612-c7189459fdc8-c000.snappy.parquet
+terraform_data.bucket (local-exec): delete: s3://mercadofacil-lab-12070744-6e865077/silver/events/part-00001-1c0d91fb-ac2a-4e89-a612-c7189459fdc8-c000.snappy.parquet
+terraform_data.bucket (local-exec): delete: s3://mercadofacil-lab-12070744-6e865077/silver_$folder$
+terraform_data.bucket (local-exec): remove_bucket: mercadofacil-lab-12070744-6e865077
+terraform_data.bucket: Destruction complete after 3s
+
+Destroy complete! Resources: 5 destroyed.
+Data/hora: 2026-12-07T04:59:47-03:00
+Regiao: us-east-1
+
+Data/hora: 2026-12-07 05:00:37 -03:00 (America/Sao_Paulo)
+Regiao: us-east-1
+Verificacao AWS: bucket S3 ausente.
+Verificacao AWS: job Glue ausente.
+Verificacao AWS: crawler Glue ausente.
+Verificacao AWS: banco do Glue Catalog ausente.
+Verificacao Terraform: estado sem recursos.

@@ -1,0 +1,68 @@
+Data/hora: 2026-12-07T04:58:30-03:00
+Regiao: us-east-1
+$ aws glue get-tables --database-name mercadofacil_lab_12070744_6e865077_gold
+events_by_day	revenue_by_category
+SELECT category, revenue FROM revenue_by_category ORDER BY revenue DESC
+2026-12-07T04:58:34-03:00
+[
+    [
+        "category",
+        "revenue"
+    ],
+    [
+        "casa",
+        "25766547.13"
+    ],
+    [
+        "eletronicos",
+        "25745953.17"
+    ],
+    [
+        "moda",
+        "25674345.26"
+    ],
+    [
+        "livros",
+        "25315759.77"
+    ],
+    [
+        "esporte",
+        "25076682.32"
+    ]
+]
+--------------------------------------------
+|             GetQueryExecution            |
++-------+------------+---------+-----------+
+| Bytes | EngineMs   | Reused  |  TotalMs  |
++-------+------------+---------+-----------+
+|  155  |  430       |  False  |  674      |
++-------+------------+---------+-----------+
+SELECT event_type, SUM(event_count) FROM events_by_day GROUP BY event_type
+2026-12-07T04:58:39-03:00
+[
+    [
+        "event_type",
+        "_col1"
+    ],
+    [
+        "add_to_cart",
+        "1497651"
+    ],
+    [
+        "purchase",
+        "500338"
+    ],
+    [
+        "view",
+        "3002011"
+    ]
+]
+--------------------------------------------
+|             GetQueryExecution            |
++-------+------------+---------+-----------+
+| Bytes | EngineMs   | Reused  |  TotalMs  |
++-------+------------+---------+-----------+
+|  15718|  479       |  False  |  637      |
++-------+------------+---------+-----------+
+Data/hora: 2026-12-07T04:58:41-03:00
+Regiao: us-east-1

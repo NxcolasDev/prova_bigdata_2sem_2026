@@ -1,0 +1,25 @@
+Data/hora: 2026-12-07T04:54:46-03:00
+Regiao: us-east-1
+$ bash aws-lab/scripts/rodar_glue.sh
+JobRunId jr_426b1a476c6f9a835047e23123be5ddf9b1818387edbed5414fbe8bf03391865
+2026-12-07T04:54:49-03:00 Glue RUNNING
+2026-12-07T04:55:06-03:00 Glue RUNNING
+2026-12-07T04:55:23-03:00 Glue RUNNING
+2026-12-07T04:55:39-03:00 Glue RUNNING
+2026-12-07T04:55:58-03:00 Glue RUNNING
+2026-12-07T04:56:17-03:00 Glue RUNNING
+2026-12-07T04:56:35-03:00 Glue RUNNING
+2026-12-07T04:56:51-03:00 Glue RUNNING
+2026-12-07T04:57:08-03:00 Glue RUNNING
+2026-12-07T04:57:24-03:00 Glue RUNNING
+2026-12-07T04:57:41-03:00 Glue SUCCEEDED
+----------------------------------------------------
+|                     GetJobRun                    |
++-------------+------------------------------------+
+|  DPUSeconds |  318.0                             |
+|  Estado     |  SUCCEEDED                         |
+|  Fim        |  2026-12-07T04:57:34.118000-03:00  |
+|  Inicio     |  2026-12-07T04:54:48.183000-03:00  |
+|  Segundos   |  159                               |
++-------------+------------------------------------+
+2026-12-07T04:58:30-03:00 Crawler SUCCEEDED

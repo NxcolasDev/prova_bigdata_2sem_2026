@@ -1,0 +1,30 @@
+Data/hora: 2026-12-07T04:46:05-03:00
+Regiao: us-east-1
+$ terraform -chdir=aws-lab/infra apply -no-color lab.tfplan
+terraform_data.bucket: Creating...
+terraform_data.bucket: Provisioning with 'local-exec'...
+terraform_data.bucket (local-exec): Executing: ["/bin/sh" "-c" "bash ../scripts/bucket.sh create"]
+aws_glue_catalog_database.lake: Creating...
+aws_glue_catalog_database.lake: Creation complete after 2s [id=XXXXXXXXXXXX:mercadofacil_lab_12070744_6e865077_gold]
+terraform_data.bucket (local-exec): {
+terraform_data.bucket (local-exec):     "Location": "/mercadofacil-lab-12070744-6e865077",
+terraform_data.bucket (local-exec):     "BucketArn": "arn:aws:s3:::mercadofacil-lab-12070744-6e865077"
+terraform_data.bucket (local-exec): }
+terraform_data.bucket: Creation complete after 8s [id=02b0fe49-0d60-9ca9-10a9-1efba4445f56]
+aws_glue_crawler.gold: Creating...
+aws_s3_object.etl: Creating...
+aws_glue_crawler.gold: Creation complete after 0s [id=mercadofacil-lab-12070744-6e865077-crawler]
+aws_s3_object.etl: Creation complete after 1s [id=scripts/etl.py]
+aws_glue_job.etl: Creating...
+aws_glue_job.etl: Creation complete after 2s [id=mercadofacil-lab-12070744-6e865077-etl]
+
+Apply complete! Resources: 5 added, 0 changed, 0 destroyed.
+
+Outputs:
+
+bucket_name = "mercadofacil-lab-12070744-6e865077"
+crawler_name = "mercadofacil-lab-12070744-6e865077-crawler"
+database_name = "mercadofacil_lab_12070744_6e865077_gold"
+job_name = "mercadofacil-lab-12070744-6e865077-etl"
+Data/hora: 2026-12-07T04:46:24-03:00
+Regiao: us-east-1
