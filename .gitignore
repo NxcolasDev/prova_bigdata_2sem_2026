@@ -30,3 +30,6 @@ credentials
 *.key
 
 .DS_Store
+
+# Controles locais e planos da sessao
+.local/
